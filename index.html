@@ -81,14 +81,15 @@
   :root { --bg:#0d0f12; --fg:#eef1f4; --dim:#8b95a1; --hud:#7CFFB2; --accent:#ffb347; }
   * { box-sizing:border-box; margin:0; }
   html { scroll-behavior:smooth; }
-  body { background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; overflow-x:hidden; }
   a { color:inherit; }
   .mono { font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing:.05em; }
 
   /* ---------- HERO: drone viewfinder ---------- */
-  .hero { position:relative; height:100vh; overflow:hidden; cursor:crosshair; }
+  .hero { position:relative; height:100vh; height:100svh; min-height:480px; overflow:hidden; cursor:crosshair; }
   .hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-    transform:scale(var(--zoom,1.6)); transition:transform .1s linear; filter:saturate(.9) brightness(.75); }
+    transform:scale(var(--zoom,1.6)); will-change:transform; filter:saturate(.9) brightness(.75); }
   .hud { position:absolute; inset:24px; pointer-events:none; color:var(--hud); text-shadow:0 0 6px #000; }
   .hud .corner { position:absolute; width:40px; height:40px; border:2px solid var(--hud); }
   .hud .tl { top:0; left:0; border-right:0; border-bottom:0; }
@@ -110,11 +111,11 @@
   .btn { display:inline-block; margin-top:28px; padding:14px 28px; background:var(--accent); color:#111; font-weight:700;
     border:0; border-radius:999px; text-decoration:none; cursor:pointer; pointer-events:auto; font-size:16px;
     transition:transform .2s, box-shadow .2s; }
-  .hero-text .cred { font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-top:20px; }
+  .hero-text .cred { font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--fg); opacity:.85; font-weight:600; margin-top:20px; text-shadow:0 1px 8px #000, 0 0 2px #000; }
   .btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(255,179,71,.4); }
 
   section { padding:100px 24px; max-width:1100px; margin:auto; }
-  h2 { font-size:clamp(32px,5vw,52px); letter-spacing:-.02em; margin-bottom:12px; }
+  h2 { font-size:clamp(30px,5vw,52px); line-height:1.15; letter-spacing:-.02em; margin-bottom:16px; }
   .lead { color:var(--dim); max-width:640px; margin-bottom:40px; }
 
   /* ---------- Reveal on scroll ---------- */
@@ -122,17 +123,24 @@
   .reveal.in { opacity:1; transform:none; }
 
   /* ---------- Inspection lens ---------- */
-  .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; }
-  .shot { position:relative; border-radius:16px; overflow:hidden; cursor:none; aspect-ratio:4/3; background:#000; }
-  .shot img { width:100%; height:100%; object-fit:cover; display:block; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:24px; }
+  .shot { position:relative; border-radius:16px; overflow:hidden; aspect-ratio:4/3; background:#000; user-select:none; -webkit-user-select:none; }
+  .shot img { width:100%; height:100%; object-fit:cover; display:block; -webkit-touch-callout:none; pointer-events:none; }
   .shot figcaption { position:absolute; left:12px; bottom:12px; background:rgba(0,0,0,.65); padding:4px 12px; border-radius:999px; font-size:13px; }
-  .lens { position:absolute; width:180px; height:180px; border-radius:50%; border:3px solid var(--hud);
+  .lens { position:absolute; left:0; top:0; width:clamp(110px,35%,180px); aspect-ratio:1; border-radius:50%; border:3px solid var(--hud);
     box-shadow:0 0 0 9999px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.6); pointer-events:none;
-    background-repeat:no-repeat; display:none; }
-  .shot:hover .lens { display:block; }
+    background-repeat:no-repeat; display:none; will-change:transform; }
+  .shot.on .lens { display:block; }
+  .shot.on { touch-action:none; }   /* while inspecting on a phone, a drag moves the lens instead of scrolling */
+  @media (hover:hover) { .shot { cursor:none; } }
+  @media (hover:none) {
+    .shot::after { content:"Tap to inspect"; position:absolute; right:12px; bottom:12px; background:rgba(0,0,0,.65); color:var(--hud);
+      padding:4px 12px; border-radius:999px; font-size:13px; }
+    .shot.on::after { content:"Tap to close"; }
+  }
 
   /* ---------- Services ---------- */
-  .list { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:32px; color:var(--dim); }
+  .list { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:32px; color:var(--dim); }
   .list h3 { color:var(--fg); font-size:18px; margin-bottom:4px; }
   .areas { color:var(--dim); font-size:14px; margin-top:48px; max-width:760px; }
 
@@ -151,7 +159,19 @@
   details p { color:var(--dim); margin-top:10px; }
   footer { text-align:center; color:var(--dim); padding:40px 24px; border-top:1px solid #1d232a; font-size:14px; }
 
-  @media (max-width:600px) { .row { grid-template-columns:1fr; } .hud .top { font-size:11px; left:50px; right:50px; } }
+  @media (max-width:600px) {
+    section { padding:64px 20px; }
+    .lead { margin-bottom:28px; }
+    .row { grid-template-columns:1fr; }
+    .list { grid-template-columns:1fr 1fr; gap:24px 16px; font-size:15px; }
+    .hud { inset:14px; }
+    .hud .corner { width:28px; height:28px; }
+    .hud .top { font-size:12px; left:40px; right:40px; top:4px; }
+    .reticle { width:64px; height:64px; margin:-32px 0 0 -32px; }
+    .hero-text .cred { font-size:11px; }
+    summary { font-size:16px; }
+    .shot { border-radius:12px; }
+  }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } .reveal { opacity:1; transform:none; } }
 </style>
 </head>
@@ -175,7 +195,7 @@
 <main>
   <section class="reveal">
     <h2>Zoom in on a real roof</h2>
-    <p class="lead">Real RoofPics photos from Werribee. Move over them to inspect ridges, vents and flashing.</p>
+    <p class="lead">Real RoofPics photos from Werribee. Hover or tap to inspect ridges, vents and flashing.</p>
     <div class="gallery">
       <figure class="shot"><img src="drone-roof-photography-werribee-angled.jpg" width="1920" height="1440" loading="lazy" alt="Angled drone photo of a tiled roof with ridge capping and vents, Werribee VIC"><div class="lens"></div><figcaption class="mono">ANGLE · 45°</figcaption></figure>
       <figure class="shot"><img src="drone-roof-inspection-werribee-top-down.jpg" width="1920" height="1440" loading="lazy" alt="Overhead drone roof inspection photo showing hips, valleys and roof penetrations, Werribee VIC"><div class="lens"></div><figcaption class="mono">TOP-DOWN · 90°</figcaption></figure>
@@ -226,27 +246,38 @@
   const hero = document.getElementById('hero'), ret = document.getElementById('reticle');
   const alt = document.getElementById('alt'), heroImg = hero.querySelector('img');
   hero.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;   // on phones the reticle stays centred
     const r = hero.getBoundingClientRect();
     ret.style.left = e.clientX - r.left + 'px'; ret.style.top = e.clientY - r.top + 'px';
   });
+  let ticking = false;
   addEventListener('scroll', () => {
-    const p = Math.min(scrollY / innerHeight, 1);
-    heroImg.style.setProperty('--zoom', 1.6 - p * .6);   // starts zoomed in, pulls back as you scroll
-    alt.textContent = Math.round(40 + p * 80);
+    if (ticking || scrollY > innerHeight) return;   // only animate while the hero is on screen
+    ticking = true;
+    requestAnimationFrame(() => {
+      const p = Math.min(scrollY / innerHeight, 1);
+      heroImg.style.setProperty('--zoom', 1.6 - p * .6);   // starts zoomed in, pulls back as you scroll
+      alt.textContent = Math.round(40 + p * 80);
+      ticking = false;
+    });
   }, { passive:true });
 
-  // Inspection lens (3x magnifier)
+  // Inspection lens (3x magnifier). Mouse: hover. Touch: tap to open, drag to move, tap to close.
   document.querySelectorAll('.shot').forEach(shot => {
     const img = shot.querySelector('img'), lens = shot.querySelector('.lens'), Z = 3;
-    lens.style.backgroundImage = `url(${img.src})`;
-    shot.addEventListener('pointermove', e => {
-      const r = shot.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      lens.style.display = 'block';
-      lens.style.left = x - 90 + 'px'; lens.style.top = y - 90 + 'px';
+    lens.style.backgroundImage = `url(${img.currentSrc || img.src})`;
+    let touch = false;
+    const move = e => {
+      const r = shot.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, h = lens.offsetWidth / 2;
+      lens.style.transform = `translate(${x - h}px, ${y - h}px)`;
       lens.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
-      lens.style.backgroundPosition = `${-x * Z + 90}px ${-y * Z + 90}px`;
-    });
-    shot.addEventListener('pointerleave', () => lens.style.display = '');
+      lens.style.backgroundPosition = `${-x * Z + h}px ${-y * Z + h}px`;
+    };
+    shot.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; if (touch && shot.classList.contains('on')) move(e); });
+    shot.addEventListener('pointermove', e => { if (shot.classList.contains('on')) move(e); });
+    shot.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { shot.classList.add('on'); move(e); } });
+    shot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') shot.classList.remove('on'); });
+    shot.addEventListener('click', e => { if (touch && shot.classList.toggle('on')) move(e); });
   });
 
   // Reveal sections on scroll
