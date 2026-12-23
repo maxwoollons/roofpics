@@ -1,0 +1,20 @@
+:root { --bg:#0d0f12; --fg:#eef1f4; --dim:#8b95a1; --hud:#7CFFB2; --accent:#ffb347; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.7 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header, main, footer { max-width:760px; margin:auto; padding:24px; }
+header { display:flex; justify-content:space-between; align-items:center; }
+header a { text-decoration:none; }
+a { color:var(--accent); }
+.logo { font-size:24px; font-weight:800; letter-spacing:-.02em; }
+.logo span { color:var(--accent); }
+.logo, .posts a { color:var(--fg); }
+h1 { font-size:clamp(32px,6vw,52px); line-height:1.1; letter-spacing:-.02em; margin:24px 0 12px; }
+h2 { line-height:1.25; margin:40px 0 8px; }
+img { max-width:100%; height:auto; border-radius:12px; }
+time { color:var(--hud); font-size:14px; }
+.posts { list-style:none; padding:0; }
+.posts li { border-top:1px solid #232a32; padding:24px 0; }
+.posts h2 { margin:0; }
+.posts p, footer { color:var(--dim); }
+.btn { display:inline-block; margin-top:32px; padding:12px 26px; background:var(--accent); color:#111; font-weight:700; border-radius:999px; text-decoration:none; }
+footer { border-top:1px solid #1d232a; margin-top:48px; font-size:14px; text-align:center; }
