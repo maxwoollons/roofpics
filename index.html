@@ -97,7 +97,6 @@
   .hero { position:relative; height:100vh; height:100svh; min-height:480px; overflow:hidden; cursor:crosshair; }
   .hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
     transform:scale(var(--zoom,1.6)); will-change:transform; filter:saturate(.9) brightness(.75); }
-  #drone3d { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   .hud { position:absolute; inset:24px; pointer-events:none; color:var(--hud); text-shadow:0 0 6px #000; }
   .hud .corner { position:absolute; width:40px; height:40px; border:2px solid var(--hud); }
   .hud .tl { top:0; left:0; border-right:0; border-bottom:0; }
@@ -187,7 +186,6 @@
 
 <header class="hero" id="hero">
   <img src="drone-roof-inspection-werribee-top-down.jpg" width="1920" height="1440" fetchpriority="high" alt="Top-down drone photo of a grey tiled roof in Werribee, Victoria">
-  <canvas id="drone3d" aria-hidden="true"></canvas>
   <div class="hud mono" aria-hidden="true">
     <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
     <div class="top"><span class="rec">REC</span><span>ALT <b id="alt">40</b>m</span></div>
@@ -303,100 +301,6 @@
     const body = `Name: ${f.get('name')}\nPhone: ${f.get('phone')}\nAddress: ${f.get('address')}\n\n${f.get('msg')}`;
     location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('RoofPics inquiry: ' + f.get('address'))}&body=${encodeURIComponent(body)}`;
   });
-</script>
-<script type="module">
-  // 3D quadcopter hovering in the hero. If the CDN or WebGL fails, the hero simply shows without it.
-  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
-  const hero = document.getElementById('hero'), canvas = document.getElementById('drone3d');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true }); } catch { canvas.remove(); }
-
-  if (renderer) {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 100);
-    cam.position.z = 8;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 1.3));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(3, 5, 4); scene.add(sun);
-
-    const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness:.5, metalness:.25, ...o });
-    const shell = M(0xc3c9d0), dark = M(0x1c2025), glass = M(0x05070a, { roughness:.1, metalness:.9 });
-    const ledF = M(0xffb347, { emissive:0xffb347, emissiveIntensity:2 }), ledR = M(0x7cffb2, { emissive:0x7cffb2, emissiveIntensity:2 });
-    const blur = new THREE.MeshBasicMaterial({ color:0xd5dce4, transparent:true, opacity:.12, depthWrite:false, side:THREE.DoubleSide });
-
-    const drone = new THREE.Group(); drone.rotation.order = 'YXZ'; scene.add(drone);
-    const add = (geo, mat, x = 0, y = 0, z = 0, parent = drone) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
-
-    // body: flattened capsule pointing forward (+z), dark battery strip on top, front sensors
-    const body = add(new THREE.CapsuleGeometry(.32, .75, 8, 24), shell);
-    body.rotation.x = Math.PI / 2; body.scale.set(1, 1, .55);
-    add(new THREE.BoxGeometry(.36, .06, .8), dark, 0, .17, -.08);
-    for (const x of [-.12, .12]) add(new THREE.SphereGeometry(.05, 12, 8), glass, x, .03, .63);
-
-    // gimbal camera under the nose
-    add(new THREE.BoxGeometry(.1, .12, .08), dark, 0, -.2, .5);
-    add(new THREE.BoxGeometry(.24, .18, .18), dark, 0, -.32, .56);
-    add(new THREE.CylinderGeometry(.065, .065, .06, 20), glass, 0, -.32, .67).rotation.x = Math.PI / 2;
-
-    // arms, motors, LEDs, legs and props
-    const props = [];
-    for (const [x, z] of [[.95, .75], [-.95, .75], [.95, -.75], [-.95, -.75]]) {
-      const len = Math.hypot(x, z);
-      const arm = add(new THREE.BoxGeometry(.09, .07, len), shell, x / 2, 0, z / 2);
-      arm.rotation.y = Math.atan2(x, z);
-      add(new THREE.CylinderGeometry(.11, .11, .14, 20), dark, x, .04, z);
-      add(new THREE.SphereGeometry(.035, 10, 8), z > 0 ? ledF : ledR, x, -.06, z);
-      if (z > 0) add(new THREE.BoxGeometry(.04, .2, .04), dark, x, -.13, z);
-      const prop = new THREE.Group(); prop.position.set(x, .13, z); drone.add(prop);
-      for (const a of [0, Math.PI]) add(new THREE.BoxGeometry(.44, .012, .07), dark, Math.cos(a) * .22, 0, Math.sin(a) * .22, prop);
-      add(new THREE.CylinderGeometry(.04, .04, .04, 12), shell, 0, 0, 0, prop);
-      add(new THREE.CircleGeometry(.46, 32), blur, 0, 0, 0, prop).rotation.x = -Math.PI / 2;
-      prop.userData.dir = x * z > 0 ? 1 : -1;
-      props.push(prop);
-    }
-
-    // keep the drone clear of the title: upper right on wide screens, top centre on phones
-    const home = new THREE.Vector3(); let vh = 1;
-    const size = () => {
-      const w = hero.clientWidth, h = hero.clientHeight;
-      renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-      vh = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z;
-      const vw = vh * cam.aspect, wide = cam.aspect > 1;
-      home.set(wide ? vw * .32 : 0, vh * (wide ? .24 : .33), 0);
-      drone.scale.setScalar(Math.min(vw * (wide ? .22 : .42), vh * .34) / 2.8);
-    };
-    size();
-
-    const pointer = { x:0, y:0 };
-    hero.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      const r = hero.getBoundingClientRect();
-      pointer.x = (e.clientX - r.left) / r.width * 2 - 1; pointer.y = (e.clientY - r.top) / r.height * 2 - 1;
-    });
-
-    const pose = (t, ease) => {
-      const p = Math.min(scrollY / innerHeight, 1), s = drone.scale.x;   // scrolling climbs, like the ALT readout
-      drone.position.set(home.x + Math.sin(t * .7) * .15 * s, home.y + Math.sin(t * 1.6) * .18 * s + p * vh * .6, 0);
-      const r = drone.rotation;
-      r.y += (-.55 + pointer.x * .5 - r.y) * ease;   // three-quarter view, turns toward the cursor
-      r.x += (1.05 + pointer.y * .25 - r.x) * ease;   // nose down a touch so the top shows
-      r.z += (-pointer.x * .2 + Math.sin(t * 1.1) * .03 - r.z) * ease;
-    };
-
-    if (still) { pose(0, 1); renderer.render(scene, cam); addEventListener('resize', () => { size(); pose(0, 1); renderer.render(scene, cam); }); }
-    else {
-      addEventListener('resize', size);
-      let visible = true;
-      new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(hero);
-      const clock = new THREE.Clock();
-      renderer.setAnimationLoop(() => {
-        if (!visible) return;
-        props.forEach(pr => pr.rotation.y += pr.userData.dir * .9);
-        pose(clock.getElapsedTime(), .05);
-        renderer.render(scene, cam);
-      });
-    }
-  }
 </script>
 </body>
 </html>
