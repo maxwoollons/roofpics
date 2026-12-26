@@ -22,6 +22,8 @@
 <meta property="og:image" content="https://roofpics.com.au/drone-roof-inspection-werribee-top-down.jpg">
 <meta property="og:image:alt" content="Top-down drone photo of a tiled roof in Werribee, Victoria">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap">
 <link rel="preload" as="image" href="drone-roof-inspection-werribee-top-down.jpg" fetchpriority="high">
 <script type="application/ld+json">
 {
@@ -92,7 +94,7 @@
   .mono { font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing:.05em; }
 
   /* ---------- HERO: drone viewfinder ---------- */
-  .hero { position:relative; height:100vh; height:100svh; min-height:480px; overflow:hidden; cursor:crosshair; }
+  .hero { position:relative; height:100vh; height:100svh; min-height:480px; overflow:hidden; }
   .hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
     transform:scale(var(--zoom,1.6)); will-change:transform; filter:saturate(.9) brightness(.75); }
   .hud { position:absolute; inset:24px; pointer-events:none; color:var(--hud); text-shadow:0 0 6px #000; }
@@ -104,13 +106,8 @@
   .hud .top { position:absolute; top:8px; left:60px; right:60px; display:flex; justify-content:space-between; font-size:14px; }
   .rec::before { content:"●"; color:#ff4d4d; margin-right:6px; animation:blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity:0; } }
-  .reticle { position:absolute; width:90px; height:90px; margin:-45px 0 0 -45px; pointer-events:none;
-    border:2px solid var(--hud); border-radius:50%; left:50%; top:50%; transition:left .15s ease-out, top .15s ease-out; }
-  .reticle::before, .reticle::after { content:""; position:absolute; background:var(--hud); }
-  .reticle::before { left:50%; top:-14px; bottom:-14px; width:2px; margin-left:-1px; }
-  .reticle::after { top:50%; left:-14px; right:-14px; height:2px; margin-top:-1px; }
   .hero-text { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; width:min(90%,800px); pointer-events:none; }
-  .hero-text h1 { font-size:clamp(48px,11vw,128px); line-height:.9; letter-spacing:-.03em; text-shadow:0 4px 30px rgba(0,0,0,.6); }
+  .hero-text h1 { font-family:Montserrat, system-ui, sans-serif; font-weight:800; font-size:clamp(48px,11vw,128px); line-height:.9; letter-spacing:-.03em; text-shadow:0 4px 30px rgba(0,0,0,.6); }
   .hero-text h1 span { color:var(--accent); }
   .hero-text p { font-size:clamp(16px,2.4vw,22px); margin-top:16px; text-shadow:0 2px 10px #000; }
   .btn { display:inline-block; margin-top:28px; padding:14px 28px; background:var(--accent); color:#111; font-weight:700;
@@ -172,7 +169,6 @@
     .hud { inset:14px; }
     .hud .corner { width:28px; height:28px; }
     .hud .top { font-size:12px; left:40px; right:40px; top:4px; }
-    .reticle { width:64px; height:64px; margin:-32px 0 0 -32px; }
     .hero-text .cred { font-size:11px; }
     summary { font-size:16px; }
     .shot { border-radius:12px; }
@@ -188,7 +184,6 @@
     <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
     <div class="top"><span class="rec">REC</span><span>ALT <b id="alt">40</b>m</span></div>
   </div>
-  <div class="reticle" id="reticle" aria-hidden="true"></div>
   <div class="hero-text">
     <h1>Roof<span>Pics</span><small>Drone Photography · Werribee</small></h1>
     <p>Roofs, real estate, construction progress and events. Photos and video.</p>
@@ -250,14 +245,9 @@
   const EMAIL = 'maxwoollons@outlook.com';
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  // Hero: reticle follows pointer, scroll "descends" the drone
-  const hero = document.getElementById('hero'), ret = document.getElementById('reticle');
+  // Hero: scroll "descends" the drone
+  const hero = document.getElementById('hero');
   const alt = document.getElementById('alt'), heroImg = hero.querySelector('img');
-  hero.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;   // on phones the reticle stays centred
-    const r = hero.getBoundingClientRect();
-    ret.style.left = e.clientX - r.left + 'px'; ret.style.top = e.clientY - r.top + 'px';
-  });
   let ticking = false;
   addEventListener('scroll', () => {
     if (ticking || scrollY > innerHeight) return;   // only animate while the hero is on screen
