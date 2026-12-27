@@ -19,12 +19,12 @@
 <meta property="og:title" content="Drone Photography in Werribee | RoofPics">
 <meta property="og:description" content="Drone photos and video of roofs, real estate and construction progress from a CASA licensed (RePL) pilot. Servicing Werribee and the Wyndham area.">
 <meta property="og:url" content="https://roofpics.com.au/">
-<meta property="og:image" content="https://roofpics.com.au/drone-roof-inspection-werribee-top-down.jpg">
+<meta property="og:image" content="https://roofpics.com.au/pictures/drone-roof-inspection-werribee-top-down.jpg">
 <meta property="og:image:alt" content="Top-down drone photo of a tiled roof in Werribee, Victoria">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap">
-<link rel="preload" as="image" href="drone-roof-inspection-werribee-top-down.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="pictures/drone-roof-inspection-werribee-top-down.jpg" fetchpriority="high">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -36,7 +36,7 @@
       "description": "Drone photography and video for roofs, real estate and construction progress in Werribee and the surrounding Wyndham area, Victoria.",
       "url": "https://roofpics.com.au/",
       "email": "admin@roofpics.com.au",
-      "image": "https://roofpics.com.au/drone-roof-photography-werribee-angled.jpg",
+      "image": "https://roofpics.com.au/pictures/drone-roof-photography-werribee-angled.jpg",
       "priceRange": "$$",
       "address": { "@type": "PostalAddress", "addressLocality": "Werribee", "addressRegion": "VIC", "postalCode": "3030", "addressCountry": "AU" },
       "geo": { "@type": "GeoCoordinates", "latitude": -37.9000, "longitude": 144.6600 },
@@ -117,6 +117,8 @@
     transition:transform .2s, box-shadow .2s; }
   .hero-text .cred { font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--fg); opacity:.85; font-weight:600; margin-top:20px; text-shadow:0 1px 8px #000, 0 0 2px #000; }
   .btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(255,179,71,.4); }
+  .btn.ghost { background:rgba(0,0,0,.35); color:var(--fg); box-shadow:inset 0 0 0 2px var(--fg); margin-left:12px; }
+  .btn.ghost:hover { box-shadow:inset 0 0 0 2px var(--fg), 0 10px 30px rgba(0,0,0,.4); }
 
   section { padding:100px 24px; max-width:1100px; margin:auto; }
   h2 { font-size:clamp(30px,5vw,52px); line-height:1.15; letter-spacing:-.02em; margin-bottom:16px; }
@@ -181,7 +183,7 @@
 <body>
 
 <header class="hero" id="hero">
-  <img src="drone-roof-inspection-werribee-top-down.jpg" width="1920" height="1440" fetchpriority="high" alt="Top-down drone photo of a grey tiled roof in Werribee, Victoria">
+  <img src="pictures/drone-roof-inspection-werribee-top-down.jpg" width="1920" height="1440" fetchpriority="high" alt="Top-down drone photo of a grey tiled roof in Werribee, Victoria">
   <div class="hud mono" aria-hidden="true">
     <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
     <div class="top"><span class="rec">REC</span><span>ALT <b id="alt">40</b>m</span></div>
@@ -190,17 +192,19 @@
     <h1>Roof<span>Pics</span><small>Drone Photography · Werribee</small></h1>
     <p>Roofs, real estate and construction progress. Photos and video.</p>
     <a class="btn" href="#contact">Book a flight</a>
+    <a class="btn ghost" href="#examples">View examples</a>
     <p class="cred">CASA RePL licensed · AROC certified · White Card holder</p>
   </div>
 </header>
 
 <main>
-  <section class="reveal">
+  <section class="reveal" id="examples">
     <h2>Zoom in on a real roof</h2>
     <p class="lead">Real RoofPics photos from Werribee. Hover or tap to inspect ridges, vents and flashing.</p>
     <div class="gallery">
-      <figure class="shot"><img src="drone-roof-photography-werribee-angled.jpg" width="1920" height="1440" loading="lazy" alt="Angled drone photo of a tiled roof with ridge capping and vents, Werribee VIC"><div class="lens"></div><figcaption class="mono">ANGLE · 45°</figcaption></figure>
-      <figure class="shot"><img src="drone-roof-inspection-werribee-top-down.jpg" width="1920" height="1440" loading="lazy" alt="Overhead drone roof inspection photo showing hips, valleys and roof penetrations, Werribee VIC"><div class="lens"></div><figcaption class="mono">TOP-DOWN · 90°</figcaption></figure>
+      <figure class="shot"><img src="pictures/drone-roof-photography-werribee-angled.jpg" width="1920" height="1440" loading="lazy" alt="Angled drone photo of a tiled roof with ridge capping and vents, Werribee VIC"><div class="lens"></div><figcaption class="mono">ANGLE · 45°</figcaption></figure>
+      <figure class="shot"><img src="pictures/drone-roof-inspection-werribee-top-down.jpg" width="1920" height="1440" loading="lazy" alt="Overhead drone roof inspection photo showing hips, valleys and roof penetrations, Werribee VIC"><div class="lens"></div><figcaption class="mono">TOP-DOWN · 90°</figcaption></figure>
+      <figure class="shot"><img src="pictures/drone-roof-photo-solar-panels.jpg" width="1920" height="1080" loading="lazy" alt="Angled drone photo of a large tiled home with solar panels, skylights and a courtyard"><div class="lens"></div><figcaption class="mono">SOLAR · 60°</figcaption></figure>
     </div>
   </section>
 
