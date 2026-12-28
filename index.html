@@ -86,6 +86,7 @@
   ]
 }
 </script>
+<link rel="stylesheet" href="vendor/pannellum/pannellum.css">
 <style>
   :root { --bg:#0d0f12; --fg:#eef1f4; --dim:#8b95a1; --hud:#7CFFB2; --accent:#ffb347; }
   * { box-sizing:border-box; margin:0; }
@@ -144,6 +145,28 @@
       padding:4px 12px; border-radius:999px; font-size:13px; }
     .shot.on::after { content:"Tap to close"; }
   }
+
+  /* ---------- 360 tour ---------- */
+  #pano { height:min(70vh,620px); border-radius:16px; overflow:hidden; background-color:#000; }
+  .pano-tabs { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+  .pano-tabs button { font:inherit; font-size:14px; font-weight:600; padding:10px 18px; border:1px solid #2a323b; border-radius:999px; background:#161a1f; color:var(--fg); cursor:pointer; }
+  .pano-tabs button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#111; }
+  .pin { width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(0,0,0,.5); }
+  .pin::before { content:""; position:absolute; left:6px; bottom:14px; width:2px; height:var(--h); background:#fff; box-shadow:0 0 3px rgba(0,0,0,.7); }
+  .pin span { position:absolute; left:7px; bottom:calc(14px + var(--h)); transform:translateX(-50%); white-space:nowrap; padding:3px 12px;
+    border-radius:999px; background:rgba(0,0,0,.75); color:#fff; font:600 13px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .pin.go { cursor:pointer; background:var(--accent); }
+  .pin.go span { background:var(--accent); color:#111; }
+  .pin.info { cursor:pointer; }
+  .pin.info span::after { content:"i"; display:inline-block; width:16px; margin-left:8px; border-radius:50%; background:#fff; color:#111; font-size:11px; line-height:16px; text-align:center; }
+  .pin:focus-visible span { outline:3px solid var(--hud); }
+  .place { position:absolute; inset:16px 16px auto auto; z-index:10; box-sizing:border-box; width:min(340px,calc(100% - 32px)); max-height:calc(100% - 32px); overflow:auto; overscroll-behavior:contain;
+    padding:20px; border:1px solid #2a323b; border-radius:14px; background:rgba(22,26,31,.94); color:var(--fg); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; cursor:auto; }
+  .place h3 { font-size:20px; margin-bottom:6px; padding-right:36px; }
+  .place ul { padding-left:18px; margin:10px 0; color:var(--dim); }
+  .place form { position:absolute; top:10px; right:10px; }
+  .place button { box-sizing:border-box; padding:0; width:36px; height:36px; border:0; border-radius:50%; background:#2a323b; color:var(--fg); font-size:20px; line-height:1; cursor:pointer; }
+  @media (max-width:600px) { .place { inset:auto 12px 12px 12px; width:auto; max-height:45%; } }
 
   /* ---------- Services ---------- */
   .list { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:32px; color:var(--dim); }
@@ -208,6 +231,28 @@
     </div>
   </section>
 
+  <section class="reveal" id="tour">
+    <h2>Make your business or construction project stand out with 3D drone imagery</h2>
+    <p class="lead">Let customers explore your site from the air in an interactive 360° view, with labels on the things that matter. Try it: drag to look around, and tap an orange label to move to the next spot.</p>
+    <div class="pano-tabs">
+      <button type="button" data-scene="estate" aria-pressed="true">New estate</button>
+      <button type="button" data-scene="land" aria-pressed="false">Open land</button>
+    </div>
+    <div id="pano" role="region" aria-label="Interactive 360 degree drone photo of Mambourin, Victoria"></div>
+    <dialog class="place" id="you-yangs" aria-labelledby="you-yangs-title">
+      <h3 id="you-yangs-title">You Yangs</h3>
+      <p>Granite peaks rising from the flat Werribee Plain, about 55 km south-west of Melbourne's CBD. They're on the traditional Country of the Wadawurrung People.</p>
+      <ul>
+        <li>Climb 450 steps to the Flinders Peak lookout for panoramic views</li>
+        <li>Ride over 50 km of purpose-built mountain bike trails</li>
+        <li>Picnic, walk, horse ride or go bird watching</li>
+        <li>Matthew Flinders climbed the highest point on 1 May 1802</li>
+      </ul>
+      <a href="https://www.parks.vic.gov.au/places-to-see/parks/you-yangs-regional-park" target="_blank" rel="noopener">Plan a visit at Parks Victoria</a>
+      <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    </dialog>
+  </section>
+
   <section class="reveal" id="services">
     <h2>Drone photography in Werribee</h2>
     <ul class="list">
@@ -247,6 +292,7 @@
 
 <footer>© <span id="yr"></span> RoofPics · Drone photography · Werribee VIC 3030 · <a href="/blog/">Blog</a></footer>
 
+<script src="vendor/pannellum/pannellum.js"></script>
 <script>
   const EMAIL = 'admin@roofpics.com.au';
   document.getElementById('yr').textContent = new Date().getFullYear();
@@ -283,6 +329,42 @@
     shot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') shot.classList.remove('on'); });
     shot.addEventListener('click', e => { if (touch && shot.classList.toggle('on')) move(e); });
   });
+
+  // 360 tour. Labels: pin(yaw, pitch, text, line height, scene to open, id of the <dialog> to open)
+  const small = innerWidth < 700, size = small ? '-small' : '';   // phones get a lighter 4096px photo
+  const pin = (yaw, pitch, text, height = 40, sceneId, info) => ({ yaw, pitch, sceneId, targetYaw: 'sameAzimuth', targetPitch: 'same', type: sceneId ? 'scene' : 'info',
+    cssClass: sceneId ? 'pin go' : info ? 'pin info' : 'pin',
+    clickHandlerFunc: info && (() => document.getElementById(info).show()),
+    createTooltipFunc: el => {
+      if (sceneId || info) { el.tabIndex = 0; el.setAttribute('role', 'button'); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }); }
+      el.style.setProperty('--h', height + 'px'); el.append(Object.assign(document.createElement('span'), { textContent: text })); } });
+  const pano = pannellum.viewer('pano', {
+    default: { firstScene: 'estate', preview: 'pictures/360-mambourin-preview.jpg', hfov: small ? 70 : 100, minHfov: 30, sceneFadeDuration: 800,
+      mouseZoom: 'fullscreenonly', compass: true, autoRotate: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : -2,
+      strings: { loadButtonLabel: 'Tap to<br>look around' } },
+    scenes: {
+      estate: { type: 'equirectangular', panorama: `pictures/360-mambourin-estate${size}.jpg`, northOffset: 7, yaw: 30, pitch: -18, hotSpots: [
+        pin(68.1, 1, 'Melbourne CBD', 50),
+        pin(-120.9, 0, 'You Yangs', 50, null, 'you-yangs'),
+        pin(-22.3, -3.9, 'Go to open land →', 90, 'land'),
+        pin(-40.3, -9.1, 'Next stage earthworks'),
+        pin(55.3, -15.2, 'Park'),
+        pin(-64, -26.1, 'Homes being built'),
+        pin(74.3, -51.4, 'Rooftop solar'),
+        pin(-112.6, -46.4, 'Dam') ] },
+      land: { type: 'equirectangular', panorama: `pictures/360-mambourin-open-land${size}.jpg`, northOffset: -77, yaw: -118, pitch: -8, hotSpots: [
+        pin(155.1, 1, 'Melbourne CBD', 50),
+        pin(-43.3, 0, 'You Yangs', 50, null, 'you-yangs'),
+        pin(-118.3, -2.9, 'Go to new estate →', 60, 'estate') ] }
+    }
+  });
+  // Detail cards live inside the viewer, so they also show in fullscreen
+  const cards = document.querySelectorAll('.place');
+  cards.forEach(d => { document.getElementById('pano').append(d); d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') d.close(); }); });
+  pano.on('scenechange', () => cards.forEach(d => d.close()));
+  const tabs = document.querySelectorAll('.pano-tabs button');
+  tabs.forEach(b => b.addEventListener('click', () => { if (pano.getScene() !== b.dataset.scene || !pano.isLoaded()) pano.loadScene(b.dataset.scene); }));
+  pano.on('scenechange', id => tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === id)));
 
   // Reveal sections on scroll
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold:.15 });
