@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>360° Drone Tours &amp; Construction Progress in Werribee | RoofPics</title>
+<meta name="description" content="Interactive 360° drone tours and construction progress photos for businesses and building sites in Werribee and Wyndham. Try a live example.">
+<link rel="canonical" href="https://roofpics.com.au/360-tours/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0d0f12">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoofPics">
+<meta property="og:title" content="360° Drone Tours &amp; Construction Progress in Werribee">
+<meta property="og:description" content="Interactive 360° drone tours and construction progress photos for businesses and building sites in Werribee and Wyndham. Try a live example.">
+<meta property="og:url" content="https://roofpics.com.au/360-tours/">
+<meta property="og:image" content="https://roofpics.com.au/pictures/360-mambourin-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap">
+<link rel="stylesheet" href="/vendor/pannellum/pannellum.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/nav.css">
+</head>
+<body>
+
+<div class="bar"><a class="logo" href="/">Roof<span>Pics</span></a><nav aria-label="Main"><a href="/">Home</a><a href="/roof-aerial-photography/">Roof &amp; aerial</a><a href="/360-tours/" aria-current="page">360° tours</a><a href="/#contact">Contact</a></nav></div>
+
+<main class="page">
+  <section id="tour">
+    <h1>Make your business or construction project stand out with 3D drone imagery</h1>
+    <p class="lead">Let customers explore your site from the air in an interactive 360° view, with labels on the things that matter. Try it: drag to look around, and tap an orange label to move to the next spot.</p>
+    <div class="pano-tabs">
+      <button type="button" data-scene="estate" aria-pressed="true">New estate</button>
+      <button type="button" data-scene="land" aria-pressed="false">Open land</button>
+    </div>
+    <div id="pano" role="region" aria-label="Interactive 360 degree drone photo of Mambourin, Victoria"></div>
+    <dialog class="place" id="you-yangs" aria-labelledby="you-yangs-title">
+      <h3 id="you-yangs-title">You Yangs</h3>
+      <p>Granite peaks rising from the flat Werribee Plain, about 55 km south-west of Melbourne's CBD. They're on the traditional Country of the Wadawurrung People.</p>
+      <ul>
+        <li>Climb 450 steps to the Flinders Peak lookout for panoramic views</li>
+        <li>Ride over 50 km of purpose-built mountain bike trails</li>
+        <li>Picnic, walk, horse ride or go bird watching</li>
+        <li>Matthew Flinders climbed the highest point on 1 May 1802</li>
+      </ul>
+      <a href="https://www.parks.vic.gov.au/places-to-see/parks/you-yangs-regional-park" target="_blank" rel="noopener">Plan a visit at Parks Victoria</a>
+      <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    </dialog>
+  </section>
+
+  <section class="reveal" id="construction">
+    <h2>Construction progress</h2>
+    <p class="lead">Aerial photos of your build as it takes shape. Regular visits capture the same angles each time, so you can compare stages. The pilot is CASA licensed and holds a White Card for working on building sites.</p>
+    <a class="btn" href="/#contact">Book a flight</a>
+    <p class="areas">Servicing Werribee, Werribee South, Hoppers Crossing, Point Cook, Tarneit, Wyndham Vale, Manor Lakes, Truganina, Williams Landing, Laverton, Altona Meadows, Little River and surrounding suburbs.</p>
+  </section>
+</main>
+
+<footer>© <span id="yr"></span> RoofPics · Drone photography · Werribee VIC 3030</footer>
+
+<script src="/site.js"></script>
+<script src="/vendor/pannellum/pannellum.js"></script>
+<script>
+  // 360 tour. Labels: pin(yaw, pitch, text, line height, scene to open, id of the <dialog> to open)
+  const small = innerWidth < 700, size = small ? '-small' : '';   // phones get a lighter 4096px photo
+  const pin = (yaw, pitch, text, height = 40, sceneId, info) => ({ yaw, pitch, sceneId, targetYaw: 'sameAzimuth', targetPitch: 'same', type: sceneId ? 'scene' : 'info',
+    cssClass: sceneId ? 'pin go' : info ? 'pin info' : 'pin',
+    clickHandlerFunc: info && (() => document.getElementById(info).show()),
+    createTooltipFunc: el => {
+      if (sceneId || info) { el.tabIndex = 0; el.setAttribute('role', 'button'); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }); }
+      el.style.setProperty('--h', height + 'px'); el.append(Object.assign(document.createElement('span'), { textContent: text })); } });
+  const pano = pannellum.viewer('pano', {
+    default: { firstScene: 'estate', preview: '/pictures/360-mambourin-preview.jpg', hfov: small ? 70 : 100, minHfov: 30, sceneFadeDuration: 800,
+      mouseZoom: 'fullscreenonly', compass: true, autoRotate: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : -2,
+      strings: { loadButtonLabel: 'Tap to<br>look around' } },
+    scenes: {
+      estate: { type: 'equirectangular', panorama: `/pictures/360-mambourin-estate${size}.jpg`, northOffset: 7, yaw: 30, pitch: -18, hotSpots: [
+        pin(68.1, 1, 'Melbourne CBD', 50),
+        pin(-120.9, 0, 'You Yangs', 50, null, 'you-yangs'),
+        pin(-22.3, -3.9, 'Go to open land →', 90, 'land'),
+        pin(-40.3, -9.1, 'Next stage earthworks'),
+        pin(55.3, -15.2, 'Park'),
+        pin(-64, -26.1, 'Homes being built'),
+        pin(74.3, -51.4, 'Rooftop solar'),
+        pin(-112.6, -46.4, 'Dam') ] },
+      land: { type: 'equirectangular', panorama: `/pictures/360-mambourin-open-land${size}.jpg`, northOffset: -77, yaw: -118, pitch: -8, hotSpots: [
+        pin(155.1, 1, 'Melbourne CBD', 50),
+        pin(-43.3, 0, 'You Yangs', 50, null, 'you-yangs'),
+        pin(-118.3, -2.9, 'Go to new estate →', 60, 'estate') ] }
+    }
+  });
+  // Detail cards live inside the viewer, so they also show in fullscreen
+  const cards = document.querySelectorAll('.place');
+  cards.forEach(d => { document.getElementById('pano').append(d); d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') d.close(); }); });
+  pano.on('scenechange', () => cards.forEach(d => d.close()));
+  const tabs = document.querySelectorAll('.pano-tabs button');
+  tabs.forEach(b => b.addEventListener('click', () => { if (pano.getScene() !== b.dataset.scene || !pano.isLoaded()) pano.loadScene(b.dataset.scene); }));
+  pano.on('scenechange', id => tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === id)));
+</script>
+</body>
+</html>
