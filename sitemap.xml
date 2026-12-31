@@ -2,20 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://roofpics.com.au/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <image:image><image:loc>https://roofpics.com.au/pictures/drone-aerial-new-estate-2560.jpg</image:loc></image:image>
     <image:image><image:loc>https://roofpics.com.au/pictures/drone-roof-photography-werribee-angled.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://roofpics.com.au/roof-aerial-photography/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <image:image><image:loc>https://roofpics.com.au/pictures/drone-roof-photography-werribee-angled.jpg</image:loc></image:image>
     <image:image><image:loc>https://roofpics.com.au/pictures/drone-roof-inspection-werribee-top-down.jpg</image:loc></image:image>
     <image:image><image:loc>https://roofpics.com.au/pictures/drone-roof-photo-solar-panels.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://roofpics.com.au/360-tours/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <image:image><image:loc>https://roofpics.com.au/pictures/360-mambourin-preview.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://roofpics.com.au/construction-progress/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <image:image><image:loc>https://roofpics.com.au/pictures/drone-construction-site-preparation.jpg</image:loc></image:image>
+    <image:image><image:loc>https://roofpics.com.au/pictures/drone-construction-house-frames.jpg</image:loc></image:image>
+    <image:image><image:loc>https://roofpics.com.au/pictures/drone-construction-finished-homes.jpg</image:loc></image:image>
   </url>
 </urlset>
