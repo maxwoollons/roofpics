@@ -55,6 +55,14 @@ h1, h2 { font-size:clamp(30px,5vw,52px); line-height:1.15; letter-spacing:-.02em
 .shot img { width:100%; height:100%; object-fit:cover; display:block; }
 .shot figcaption { position:absolute; left:12px; bottom:12px; background:rgba(0,0,0,.65); padding:4px 12px; border-radius:999px; font-size:13px; }
 
+.viewer { width:100%; height:100%; max-width:none; max-height:none; padding:0; border:0; background:rgba(0,0,0,.92); overflow:auto; overscroll-behavior:contain; }
+.viewer[open] { display:grid; }
+.viewer::backdrop { background:none; }
+.viewer img { margin:auto; max-width:96vw; max-height:94vh; width:auto; height:auto; border-radius:8px; cursor:zoom-out; }
+.viewer button { position:fixed; top:16px; right:16px; z-index:1; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:#fff; color:#111; font-size:26px; line-height:1; cursor:pointer; }
+@media (max-width:600px) { .viewer img { max-width:none; width:960px; max-height:none; border-radius:0; } }   /* swipe sideways so small labels stay readable */
+html:has(.viewer[open]) { overflow:hidden; }
+
 /* ---------- 360 tour ---------- */
 #pano { height:min(70vh,620px); border-radius:16px; overflow:hidden; background-color:#000; }
 .pano-tabs { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
