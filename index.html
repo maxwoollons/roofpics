@@ -155,7 +155,7 @@
       </div>
       <label>Property or site address<input name="address" required autocomplete="street-address"></label>
       <label>Message<textarea name="msg" rows="4" placeholder="What do you need photographed?"></textarea></label>
-      <button class="btn" type="submit">Send inquiry</button>
+      <button class="btn" type="submit">Send enquiry</button>
       <p class="direct">Or email <a href="mailto:admin@roofpics.com.au">admin@roofpics.com.au</a></p>
     </form>
   </section>
@@ -182,12 +182,12 @@
     });
   }, { passive:true });
 
-  // Inquiry -> pre-filled email (static site, no server)
+  // Enquiry -> pre-filled email (static site, no server)
   document.getElementById('form').addEventListener('submit', e => {
     e.preventDefault();
     const f = new FormData(e.target);
     const body = `Name: ${f.get('name')}\nPhone: ${f.get('phone')}\nAddress: ${f.get('address')}\n\n${f.get('msg')}`;
-    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('RoofPics inquiry: ' + f.get('address'))}&body=${encodeURIComponent(body)}`;
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('RoofPics enquiry: ' + f.get('address'))}&body=${encodeURIComponent(body)}`;
   });
 </script>
 </body>
